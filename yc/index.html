@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick the startup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f26522;--ink:#16181c;--mute:#62666d;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:14px 14px max(14px,env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+.steps{display:flex;gap:10px;justify-content:center;padding:4px 0 14px}
+.steps i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}
+.steps i.done{background:#fff}
+.steps i.now{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+#view{flex:1;display:flex;flex-direction:column}
+.list{flex:1;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{position:relative;display:flex}
+.card .pick{flex:1}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;width:100%;padding:16px 52px;background:var(--card);border:0;border-radius:22px;box-shadow:0 3px 0 rgba(0,0,0,.12);transition:transform .12s}
+.pick:active{transform:scale(.97)}
+.more{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#f3f3f3;display:grid;place-items:center}
+.more svg,.back svg,.chev svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.more:focus-visible,.back:focus-visible,.pick:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.logo{flex:none;aspect-ratio:1;border-radius:22%;background:#fff;overflow:hidden;display:grid;place-items:center}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo b{font:700 32px/1 Inter,sans-serif;color:var(--bg)}
+.pick .logo{width:clamp(56px,12svh,112px)}
+.name{font-weight:700;font-size:19px;line-height:1.2}
+.line{font-size:14px;line-height:1.35;color:var(--mute);max-width:32ch}
+h2{color:#fff;font:700 clamp(28px,8vw,36px)/1.1 Inter,sans-serif;margin:6px 0 16px;text-align:center}
+.port{flex:1;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:10px}
+.port button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 12px 12px 16px;background:var(--card);border:0;border-radius:18px;text-align:start;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.port button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.port .txt{flex:1}
+.chev{flex:none;width:36px;height:36px;border-radius:50%;background:#f3f3f3;display:grid;place-items:center}
+.yc{margin-top:2px;color:var(--bg);font-weight:600;text-decoration:none}
+#info.ro .foot{display:none}
+#info.ro .in{padding-bottom:14px}
+#shot{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;z-index:6}
+#shot.open{display:flex}
+#shot img{max-width:100%;max-height:72svh;border-radius:14px}
+#shot p{color:#fff;margin:0;font-size:15px;text-align:center}
+#shot .btn{flex:none;width:auto;padding:0 28px}
+.port .logo{width:56px}
+.port .line{display:block}
+.acts{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:2px solid #fff;background:#fff;color:var(--bg);font-weight:700;font-size:16px}
+.btn.alt{background:transparent;color:#fff}
+#info{position:fixed;inset:0;background:var(--bg);transform:translateX(100%);transition:transform .28s ease,visibility .28s;display:flex;flex-direction:column;z-index:5;visibility:hidden}
+#info.open{transform:none;visibility:visible}
+#info .in{flex:1;overflow-y:auto;max-width:520px;width:100%;margin:0 auto;padding:14px 14px 0}
+.sheet{background:var(--card);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.sheet .logo{width:96px}
+.sheet .name{font-size:24px}
+.sheet .line{font-size:16px;max-width:none}
+.about{text-align:start;margin-top:10px;font-size:16px;line-height:1.55;color:var(--ink);align-self:stretch}
+.about p{margin:0 0 12px;white-space:pre-line}
+.back{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;margin-bottom:12px}
+#info .foot{max-width:520px;width:100%;margin:0 auto;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
+#info .foot .btn{width:100%}
+.enter{animation:in .25s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="steps" id="steps" aria-label="Progress"></div>
+<div id="view"></div>
+</main>
+<section id="info" aria-hidden="true"><div class="in"><button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sheet" id="sheet"></div></div><div class="foot"><button class="btn" id="invest">Invest</button></div></section>
+<div id="shot" role="dialog" aria-label="Portfolio image"><img id="shotimg" alt="Portfolio image"><p>Press and hold the image to save or share it.</p><button class="btn" id="shotx">Close</button></div>
+<script>
+{
+const D=[["Tire Swing","AI Property Management starting with Affordable Housing","B2B","tire-swing"],["Wingman Law","AI-native personal injury law firm","B2B","wingman-law"],["Libra Robotics","Robot Deployment Engine","Industrials","libra-robotics"],["Databuddy","AI Data Analyst for fast-growing teams","B2B","databuddy"],["The Company Company","The operating system for tech startups.","B2B","the-company-company"],["Light Anchor","Building the AI-native P&G","Consumer","light-anchor"],["GodHands","Agents that automate financial operations by watching how your people","B2B","godhands"],["Ryhla","The Waze of the power grid for data centers and energy projects","Industrials","ryhla"],["ClaimKit","AI-native R&D tax firm","B2B","claimkit"],["Ergodex AI","Full-stack AI-native Agentic chip design","B2B","ergodex-ai"],["Degla Inc","Your intent. Onboard autonomous execution.","Industrials","degla-inc"],["Reason","Reason is world's most effective agent on cost per task","B2B","reason"],["Collar","Agent-To-Agent Exchange, starting with investor relations","B2B","collar"],["Nxtcure Labs","AI CRO with Digital Twins","Healthcare","nxtcure-labs"],["Rodeo Robotics","Robots for vehicle maintenance.","Industrials","rodeo-robotics"],["Fire Wallet","Fire Wallet is an end-to-end encrypted payments platform.","Fintech","fire-wallet"],["CONUS","Medical Device Platform for Hospitals","Healthcare","conus"],["RightNow","Automated GPU kernel tuning and hosting for any AI model","B2B","rightnow"],["Hickory & Company","AI workspace for bank financial crime and compliance teams.","B2B","hickory-and-company"],["Roma","The task list for your team of AI agents","B2B","roma"],["Lyon","Foundation models on enterprise event data.","B2B","lyon"],["Evident Machines","Autonomous labs for electrical engineering","B2B","evident-machines"],["Confetti","Build hardware projects using plain-English prompts","Consumer","confetti"],["Alkera AI","AI platform for enterprise data teams","B2B","alkera-ai"],["Audora","eBooks with AI for anime & fanfic","Consumer","audora"],["Gradon","Legora for AEC (Architecture, Engineering, & Construction) firms","B2B","gradon"],["Liquid Energy","Self contained solar-powered AI inference modules: the NanoDC","Industrials","liquid-energy"],["Anywhere","Your places, plans, friends and memories, all on one living map","Consumer","anywhere"],["Limnion","Telemetry storage for the agentic era.","B2B","limnion"],["isoquant","Neolab serving the fastest inference for consumer AI","B2B","isoquant"],["HillStar","HillStar helps utilities buy power.","Industrials","hillstar"],["Vorflux","A cloud-based AI coding agent for teams","B2B","vorflux"],["Grep AI","Self-improving agents that automate your growth bottlenecks","B2B","grep-ai"],["Metalcraft","Teaching frontier models experimental science","B2B","metalcraft"],["ernd","The Credit Card for AI Companies","Fintech","ernd"],["Neomatter","An AI legal department for every company","B2B","neomatter"],["Simantic","Firmware simulation for AI agents","B2B","simantic"],["Voyager","Open harness for video and other creative work.","B2B","voyager"],["Runtime","Agentic Robotics","Industrials","runtime-si"],["Hue","Simulated environments for agent evaluation","B2B","hue"],["herdr","building the open agent runtime","B2B","herdr"],["Summer Engine","The AI game engine.","Consumer","summer-engine"],["Theo","AI agent that gets small businesses found on Google and ChatGPT","B2B","theo"],["Bayworks","Intelligence that keeps America’s vehicles running","Industrials","bayworks"],["Sentient OS","The personal agent with zero inference cost.","B2B","sentient-os"],["Simulithic","Simulated users that test every code change on every platform","B2B","simulithic"],["Adalat AI","AI OS transforming courts, accelerating justice","Government","adalat-ai"],["ChemPilot.ai","Discover novel defense related materials/molecules.","Industrials","chempilotai"],["Veeza AI","AI tourist visa agent for people with weak passports.","Consumer","veeza-ai"],["Petrichor","Data to make models better scientists.","B2B","petrichor"],["Kailash Labs","A factory for small and specialized video reasoning models","B2B","kailash-labs"],["Reific","RL environments for superhuman reasoning over time","B2B","reific"],["Topos","Unleashing Swarms","B2B","topos"],["Saccade","Building the Earliest Test for Alzheimer's Biomarkers","Healthcare","saccade"],["Agent 37","Cheapest cloud computers for AI agents","B2B","agent-37"],["OpenScaffold","AI Engineer for Enterprises","B2B","openscaffold"],["Faraday","Autonomous Industrial Backoffices","Industrials","faraday"],["AnyAlpha","The agentic trading platform","Fintech","anyalpha"],["SE3 Labs","Real-World RL Environments for Physical AI","B2B","se3-labs"],["Letter","Websites for agents","B2B","letter-dev"],["Outworld Labs","Robotics simulation indistinguishable from reality","B2B","outworld-labs"],["Viraj Aero","Gas turbines for data-centers","Industrials","viraj-aero"],["Orgo","Computers for Agents","B2B","orgo"],["Boat","high-performance clusters of cloud computers for agents","B2B","boat"],["Applied Kinetics","AI-native manufacturing for data centers","Industrials","applied-kinetics"],["Inflection Space Systems","Mass Manufacturing Satellites","Industrials","inflection-space-systems"],["Capveon","AI that makes winning government contracts and grants painless.","Government","capveon"],["Central Blue","The power grid for space: we build power-beaming satellites.","Industrials","central-blue"],["Ample Computer","The one-stop cloud built for agents to deploy ambitious web apps","B2B","ample-computer"],["Biomes","Deploying AI & Monetizing Data","B2B","biomes"],["Aviern","Unmanned cargo airplanes","Industrials","aviern"],["Forward","AI-native lender for private credit.","Fintech","useforward"],["Taan.ai","the most precise & controllable foundation music models","B2B","taanai"],["Stacktrace","Control layer for AI agents","B2B","stacktrace"],["Altair Health","Building the largest network of AI-native clinics","Healthcare","altair-health"],["Armorer Labs","AI agent security for regulated industries","B2B","armorer-labs"],["Rhem Labs","Robots that care for humans","Healthcare","rhem-labs"],["Talos","Predictive maintenance for critical grid infrastructure.","Industrials","talos-us"],["Nitroduck","Designs new flavors and pest resistance with CRISPR & AI for all crops","Industrials","nitroduck"],["Lantern AI","Agent-native ATS for enterprise","B2B","lantern-ai"],["Munito AI","Open-model AI cloud for Europe, private by default.","B2B","munito-ai"],["OpenLake Technologies","OpenLake lets companies deploy models that improve in real time","B2B","openlake-technologies"],["Micora","Terrestrial scale energy developer","Industrials","micora"],["horizontal.","AI agents that run autonomous factory operations end-to-end.","Industrials","horizontal"],["Nodus Compute","Maximize the AI you get from your Infrastructure","B2B","nodus-compute"],["Mirrors","Real-time steering for production AI agents","B2B","mirrors"],["OpenCrawl","Multiplayer for your coding agents.","B2B","opencrawl"],["Asakana","Back-office automation for food distributors, no behavior change","B2B","asakana"],["Perceptual Labs","Weight-space programming neolab","B2B","perceptual-labs"],["River","AI that works everywhere you do.","B2B","rivereditor"],["Hopper","The Inference cloud for voice","B2B","hopper"],["TrueMile","Instinct for small trucking companies and independent truckers.","B2B","truemile"],["ByteAsk","Software factory for high-performance C, C++ and CUDA","B2B","byteask"],["Antropi Robotics","Autonomous factories that turn designs into metal parts, in days","Industrials","antropi-robotics"],["Elimentary","Agents that run fund operations for private credit","Fintech","elimentary"],["Agent Relay","Slack for your team's agents","B2B","agent-relay"],["Helios Intelligence","At-home molecular body test: 1,000+ biomarkers from a drop of blood","Healthcare","helios-intelligence"],["Invertix","AI agents that build and run power plants","Industrials","invertix"],["Raven","AI phone built around agents","Consumer","ravenphone"],["Open Actuation","Purpose-built, quick-turn robot actuators and drone motors","Industrials","open-actuation"],["Mogura","Get your product discovered and chosen by AI agents","B2B","mogura"],["Dydema","Control your computer with your thoughts- no surgery needed.","Consumer","dydema"],["Plek AI","The AI company brain for PE value creation","B2B","plek-ai"],["Repovive","Scaling formal verification for chips and critical software","B2B","repovive"],["Workers IO","Simulation environments for verifying mission-critical software","B2B","workers-io"],["Oasive","Credit research for bond investors","Fintech","oasive"],["Quivly AI","AI agents that grow revenue from existing customers","B2B","quivly-ai"],["Ordo Labs","Regulated lab software, rebuilt around AI agents","Healthcare","ordo-labs"],["Praxis","Praxis agents run law firm operations, from first inquiry to billing.","B2B","praxis"],["Shepherd Robotics","Robots for high skilled labor powering AI infrastructure","Industrials","shepherd-robotics"],["Deploy Robotics","Deploying AI powered robots to automate complex tasks","Industrials","deploy-robotics"],["Kairox Systems","Autonomous drones that fly and swim","Industrials","kairox-systems"],["Caladh","Anti-drone defense for the maritime domain","Industrials","caladh"],["Streamline Systems","Building the replacement for GPS","Industrials","streamline-systems"],["Evardi","Automating outage engineering for the electric grid","Industrials","evardi"],["ORO AI","Simulations where AI learns to run businesses","B2B","oro-ai"],["Hemlock","Force data collected at scale for training physical AI models","Industrials","hemlock"],["twentyfour26","Autonomous factories in America making machined parts under 24 hours.","Industrials","twentyfour26"],["HyperBench","AI agents for hardware/software co-development","B2B","hyperbench"],["Orca Aerospace","AI satellite operators that live onboard the vehicle","Industrials","orca-aerospace"],["Fleety","Operating system for trades, starting with dispatch.","B2B","fleety"],["0.security","Open-source AI security agents for enterprise","B2B","0security"],["Plover Labs","Enable enterprises to ship agent code without human review","B2B","plover-labs"],["Ploid","The people data company for the agent era","B2B","ploid"],["Primordiant","Autonomous labs run by AI and robot scientists, available as an API.","Industrials","primordiant"],["Obia","AI-native commercial real estate brokerage","Real Estate and Construction","obia"],["Rystic","Test agents and code changes in high-fidelity simulated environments","B2B","rystic"],["Vorelios","AI that can engineer anything in the physical world","Industrials","vorelios"],["Dreamscale Labs","Cloud inference for robotics","B2B","dreamscale-labs"],["Halmos Labs","One API to any physical experiment","Healthcare","halmos-labs"],["Verno","AI that executes engineering for chip fabs, energy, and power plants","Industrials","verno"],["Resin Technologies","Resin is an AI-enabled electronics firm","B2B","resin-technologies"],["Avout","Financing the physical buildout of the American frontier","Fintech","avout"],["Routant","Last mile deployment and connectivity for Agents as a Service","B2B","routant"],["Telamont","AI that catches errors in construction documents","Real Estate and Construction","telamont"],["Ignition Benefits","The AI-Native Benefits Brokerage","Fintech","ignition-benefits"],["Pomerado","Turn any website into a deterministic API for your agents, in minutes","B2B","pomerado"],["Archgen Labs","AI native chip design to stack transistors in 3D to build 40% faster…","Industrials","archgen-labs"],["Polemos Industries","AI-guided ballistic missiles, built for mass manufacturing","Industrials","polemos-industries"],["Organizely","A New AI-Native ERP for American Manufacturers 🇺🇸","B2B","organizely"],["Covera","The AI quoting system for insurance brokers","Fintech","covera"],["Hesper AI","AI agents for Insurance Claims Investigation","Fintech","hesper-ai"],["EveryApp","Every app you need to run a business. 100% open source.","B2B","everyapp"],["Particularity","The intelligence layer and system of action for government agencies","Government","particularity"],["Reconero","Reconero helps police officers automate their workflows with AI","Government","reconero"],["Vexo","An AI bracelet that remembers your day and acts before you ask.","Consumer","vexo"],["Archangel Health","Infra to make AI safe enough to practice medicine","Healthcare","archangel-health"],["Yam","AI-powered romance sims for women","Consumer","yam"],["Ailit","Electrifying North American freight rail with swappable batteries.","Industrials","ailit"],["Native","Instinct for marketing","B2B","native"],["Shire Intelligence","We automate everything in restaurants except hospitality","B2B","shire-intelligence"],["Silica","Actuators for Physical AI","Industrials","silica"],["Latent","Automated post-training for LLMs","B2B","trylatent"],["antimattr","voice-first hardware interface for human-agent interaction","Consumer","antimattr"],["Synara","AI agents for physical security and incident response.","B2B","synara"],["Vyra","The personal content agent to grow any business","Consumer","vyra"],["Odin Robotics","Automating existing factories with robots that reprogram themselves.","Industrials","odin-robotics"],["Preload","The physical intelligence layer for surgery","Healthcare","preload"],["Constor","AI native OS for the construction industry","Real Estate and Construction","constor"],["Lux Foods","Crops engineered for premium fruit, grown without sunlight.","Industrials","lux-foods"],["Graphide","Test runners 10x faster than GitHub, built for agents","B2B","graphide"],["Kanopy","Computer vision operating layer for physical infrastructure","Industrials","kanopy"],["Dualizer","Agentic physics simulation that debottlenecks manufacturing","B2B","dualizer"],["Sutrix","AI agents that clean clinical data for hospital research teams","Healthcare","sutrix"],["OpEra","Algorithmifying Daily Operational Decisions for the Physical Economy","B2B","opera"],["Papaya","Continuously improve the quality of your AI agents.","B2B","papaya"],["Vouch","Personal wealth manager for 100M+ Indian professionals","Fintech","vouchwealth"],["Sinter","Accelerated plastics manufacturing","Industrials","sinter-systems"],["Perit.AI","Expert-collected voice and RL training data for frontier AI labs","B2B","peritai"],["ObsessionDB","Real-time data warehouse for agents","B2B","obsessiondb"],["Asim","Enable robots to operate safely in the real world.","Industrials","asim-group"],["UXDuck","Build better drones. Run better missions.","Industrials","uxduck"],["Sona8","AI context layer: interviews employees to map and automate workflows","B2B","sona8"],["Index Law","Your company's AI lawyer","B2B","index-law"],["Axonnic","Capturing Human Skill","Industrials","axonnic"],["Versine","The agent-first consumer bank.","Fintech","versine"],["Melty","Programmable games for RL and Evals","Consumer","melty-gg"],["RouterPlus","Marketplace for AI inference: the right model at the best price","B2B","routerplus"],["Quippy","Helps build social skills through daily practice","Consumer","quippy"],["Composal","Always-on agents that don't wait to be prompted","B2B","composal"],["Epsilab","Long horizon reinforcement learning environments from real-life data","B2B","epsilab-com"],["Verdun","The world's most advanced security monitoring service","B2B","verdun"],["Caveman","Infrastructure for efficient AI","B2B","caveman"],["Acyclic Labs","Benchmarks, RL envs and infra for scaling agent swarms","B2B","acyclic"],["Axiomat","The formal verification layer for enterprise AI","B2B","axiomat"],["Tilion","Super fast, unblockable browser infra for agents","B2B","tilion"],["Clean","Predict when an agent is about to buy","B2B","clean"],["Blinka","Banking for US companies operating globally","Fintech","blinka"],["Rezora IO","Shopify for AI voice agents: home services live in 10 minutes","B2B","rezora-io"],["Volaren","Personal agent for retail investors","Fintech","volaren"],["Spine","We run benefits, payroll & compliance for startups, for free","B2B","spine"],["Elithia","AI-native expert witness reports","B2B","elithia"],["Terse","Open Source Infrastructure for Multiplayer AI","B2B","useterse"],["The Subvocal Company","Talk to your computer without making a sound","Consumer","the-subvocal-company"],["Frontrunner","Infra + agents for GTM","B2B","frontrunner"],["Decent","Your health plan should get better year-round. Not just once a year.","Fintech","decent-com"],["Theseus Robotics","Humanoids to restock retail shelves & pick orders","Industrials","theseus-robotics"],["Ascenix","Agents to autonomously run senior homes","Healthcare","ascenix"],["GrayPass","Stop AI agents from taking unauthorized actions inside user accounts.","B2B","graypass"],["Cyclon","a phone where AI is the interface","Consumer","cyclon"],["Ageospatial","Physical intelligence for properties, land and infrastructure","Fintech","ageospatial"],["HABU","AI-native real estate developer","Real Estate and Construction","habu"],["The Agentic Data Co.","Training data for speech models","B2B","the-agentic-data-co"],["Foreshadow Industries","Defense robotics built on AI models that reason over space and time","Industrials","foreshadow-industries"],["BioDelivera","Programmable drug delivery precisely targets only diseased cells","Healthcare","biodelivera"],["Redoubt Insurance","Autonomous commercial insurance","Fintech","redoubt-insurance"],["Lark","AI native operating system for distributors","Industrials","lark-2"],["Superserve","Virtual machines for long-horizon agents","B2B","superserve"],["Contour","AI-native permitting for America's Infrastructure","Industrials","contourholdings"],["Canos","AI-powered blood test to detect cancer in dogs (and cats soon).","Healthcare","canos"],["Trepo","The agentic grocery shopper that knows what you have and need.","Consumer","trepo"],["Hundred","Replacing human visual inspection for precision hardware parts","Industrials","hundred"],["Nines","Robot pit crew for AI data centers","Industrials","nines"],["Nutation Research","Embodied super-intelligence that learns and behaves like humans","Industrials","nutation-research"],["STASIS","Smart glasses reading the brain via eye movements","Consumer","stasis"],["Tilo","The Microsoft of the AI era: the operating system for AI agents.","B2B","tilo"],["Kairos Health","Healthcare practices on autopilot","Healthcare","kairos-health"],["Kiwi","Kiwi is your GTM agent's favorite data engineer.","B2B","kiwi"],["OpenHack","Always-on AI security engineer","B2B","openhack"],["Aucert","Expert AI agents that explore, understand, and verify mobile apps.","B2B","aucert"],["Mnemonic Labs","Neolab building an AI-Native Jane Street","B2B","mnemonic-labs"],["Sintropix","AI-native ERP that closes your books and files your taxes","B2B","sintropix"],["Phone Harness","Let your agent use phones","B2B","phone-harness"],["Adside.ai","Ads agency on Meta, Google, LinkedIn, etc. ran by a swarm of agents","B2B","adsideai"],["RATLOG","Reusable heavy-lift rockets with $3.8B in reservations","Industrials","ratlog"],["Proto","The coding agent for product design","B2B","proto"],["Maritime","The managed cloud for AI agents","B2B","maritime"],["Super Powers Mobility (SPM)","Defense compliant modular battery packs and power systems","Industrials","super-powers-mobility-spm"],["DeepMark","Caller ID for Voice AI","B2B","deepmark"],["FlashDrive","One shared drive for your team and all your AI agents.","B2B","flashdrive"],["Boxes.dev","Team development environments for coding with AI","B2B","boxesdev"],["Jinko","Travel Search & Booking Infrastructure for AI agents","B2B","jinko"],["Mantle Machines","The pit crew for machines and robots.","Industrials","mantle-machines"],["Cesara","The world’s first agentic trust layer for health systems.","Healthcare","cesara"],["Keres","Kill the drone, keep the jet. Reusable, unmanned, jet fighters.","Industrials","keres"],["Aikido Technologies","Offshore datacenters, powered by the wind","Industrials","aikido-technologies"],["Spacesheep","The workspace for agents and teams","B2B","spacesheep"],["ChampionEffect","An AI coach for every employee!","B2B","championeffect"],["GatherHQ","Applied AI for Enterprise GTM (3x founders, 3x exits)","B2B","gatherhq"]];
+const N=5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const init=n=>esc((n.match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase());
+const logo=c=>`<span class="logo"><img src="logos/${esc(c[3])}.png" alt="" data-i="${init(c[0])}"></span>`;
+const yc=c=>'https://www.ycombinator.com/companies/'+encodeURIComponent(c[3]);
+const view=document.getElementById('view'),steps=document.getElementById('steps');
+let deck=[],picks=[],r=0,cur=-1,A=null,png=null;
+fetch('about.json').then(x=>x.json()).then(j=>{A=j;if(cur>=0)fill(cur)}).catch(()=>{});
+const info=document.getElementById('info'),sheet=document.getElementById('sheet');
+function fill(k){const c=D[k],a=A&&A[k]?A[k]:'';
+  sheet.innerHTML=`${logo(c)}<span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span>${r>=N?`<a class="yc" href="${esc(yc(c))}" target="_blank" rel="noopener">View on YC</a>`:''}<div class="about">${a.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`}
+function openInfo(k){cur=k;info.classList.toggle('ro',r>=N);fill(k);info.querySelector('.in').scrollTop=0;info.classList.add('open');info.setAttribute('aria-hidden','false');document.getElementById('back').focus({preventScroll:true})}
+function closeInfo(){info.classList.remove('open');info.setAttribute('aria-hidden','true');cur=-1}
+function invest(k){picks.push(k);r++;r<N?round():done();window.scrollTo({top:0})}
+sheet.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'){const b=document.createElement('b');b.textContent=m.dataset.i;m.replaceWith(b)}},true);
+document.getElementById('back').onclick=closeInfo;
+document.getElementById('invest').onclick=()=>{const k=cur;closeInfo();if(k>=0)invest(k)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeInfo()});
+
+function shuffle(){const a=D.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function bar(){steps.innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<r?'done':i===r?'now':''}"></i>`).join('')}
+
+function round(){
+  bar();
+  const three=deck.slice(r*3,r*3+3);
+  view.innerHTML=`<div class="list">${three.map((k,i)=>{const c=D[k];return `
+    <div class="card enter" style="animation-delay:${i*60}ms"><button class="pick" data-k="${k}" aria-label="Invest in ${esc(c[0])}">
+      ${logo(c)}<span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span>
+    </button><button class="more" data-m="${k}" aria-label="More about ${esc(c[0])}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`}).join('')}</div>`;
+}
+
+function done(){
+  r=N;bar();
+  try{history.replaceState(null,'','#pf-'+picks.map(k=>k.toString(36)).join('-'))}catch(e){}
+  png=makePng();png.catch(()=>{});
+  view.innerHTML=`<h2>Your portfolio</h2><div class="port">${picks.map((k,i)=>{const c=D[k];return `
+      <button class="enter" style="animation-delay:${i*50}ms" data-m="${k}" aria-label="More about ${esc(c[0])}">${logo(c)}<span class="txt"><span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></button>`}).join('')}</div>
+    <div class="acts"><button class="btn" id="share">Share</button><button class="btn alt" id="again">Again</button></div>`;
+}
+
+const shot=document.getElementById('shot');
+document.getElementById('shotx').onclick=()=>shot.classList.remove('open');
+function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+function lines(x,s,w,max){const ws=s.split(/\s+/),out=[];let l='';
+  for(const wd of ws){const t=l?l+' '+wd:wd;if(x.measureText(t).width<=w)l=t;else{if(l)out.push(l);l=wd}}
+  if(l)out.push(l);
+  if(out.length>max){out.length=max;let z=out[max-1];while(z&&x.measureText(z+'…').width>w)z=z.slice(0,-1);out[max-1]=z.trimEnd()+'…'}
+  return out}
+async function makePng(){
+  try{await Promise.all(['700 30px Inter','700 19px Inter','400 14px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  const S=2,W=540,P=24,CH=96,G=12,T=92,H=T+N*CH+(N-1)*G+P,F='Inter,system-ui,sans-serif';
+  const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;
+  const x=cv.getContext('2d');x.scale(S,S);
+  x.fillStyle='#f26522';x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.font='700 30px '+F;x.textBaseline='alphabetic';x.fillText('My YC Fall 2026 portfolio',P,58);
+  const imgs=await Promise.all(picks.map(k=>loadImg('logos/'+D[k][3]+'.png')));
+  picks.forEach((k,i)=>{
+    const c=D[k],y=T+i*(CH+G),L=P+16,ly=y+(CH-60)/2,tx=L+76,tw=W-P-16-tx;
+    x.fillStyle='#fff';x.beginPath();x.roundRect(P,y,W-2*P,CH,18);x.fill();
+    x.save();x.beginPath();x.roundRect(L,ly,60,60,13);x.clip();
+    const im=imgs[i];
+    if(im&&im.naturalWidth){const s=Math.min(60/im.naturalWidth,60/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;x.drawImage(im,L+(60-iw)/2,ly+(60-ih)/2,iw,ih)}
+    else{x.fillStyle='#fde3d6';x.fillRect(L,ly,60,60);x.fillStyle='#f26522';x.font='700 28px '+F;x.textAlign='center';x.fillText((c[0].match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase(),L+30,ly+40);x.textAlign='start'}
+    x.restore();
+    x.fillStyle='#16181c';x.font='700 19px '+F;x.fillText(lines(x,c[0],tw,1)[0],tx,y+38);
+    x.fillStyle='#62666d';x.font='400 14px '+F;lines(x,c[1],tw,2).forEach((s,j)=>x.fillText(s,tx,y+60+j*18));
+  });
+  return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('png')),'image/png'))}
+
+function start(){deck=shuffle();picks=[];r=0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}round()}
+
+view.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'){const b=document.createElement('b');b.textContent=m.dataset.i;m.replaceWith(b)}},true);
+view.addEventListener('click',async e=>{
+  const p=e.target.closest('.pick');
+  const m=e.target.closest('[data-m]');
+  if(m){openInfo(+m.dataset.m);return}
+  if(p){invest(+p.dataset.k);return}
+  if(e.target.id==='again'){start();return}
+  if(e.target.id==='share'){
+    const btn=e.target,blob=png||makePng();
+    const text='My YC Fall 2026 portfolio: '+picks.map(k=>D[k][0]).join(', ');
+    if(navigator.share&&navigator.canShare){
+      try{const f=new File([await blob],'yc-portfolio.png',{type:'image/png'});
+        if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+'\n'+location.href});return}}
+      catch(err){if(err&&err.name==='AbortError')return}
+    }
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);btn.textContent='Image copied'}
+    catch(err){try{const b=await blob;const im=document.getElementById('shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);shot.classList.add('open')}catch(e2){btn.textContent='Could not make image'}}
+  }
+});
+
+const h=location.hash.match(/^#pf-([0-9a-z]+(?:-[0-9a-z]+){4})$/);
+const fromHash=h?h[1].split('-').map(s=>parseInt(s,36)):null;
+if(fromHash&&fromHash.every(k=>k>=0&&k<D.length)){picks=fromHash;done()}else start();
+}
+</script>
+</body>
+</html>
