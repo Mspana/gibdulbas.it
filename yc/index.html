@@ -66,6 +66,17 @@ h2{color:#fff;font:700 clamp(28px,8vw,36px)/1.1 Inter,sans-serif;margin:6px 0 16
 .back{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;margin-bottom:12px}
 #info .foot{max-width:520px;width:100%;margin:0 auto;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
 #info .foot .btn{width:100%}
+.intro{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;padding-top:4svh}
+.fan{position:relative;height:clamp(110px,22svh,170px);width:100%;margin:auto 0 0}
+.fan .logo{position:absolute;left:50%;top:50%;width:clamp(80px,16svh,124px);box-shadow:0 8px 24px rgba(0,0,0,.18);border:4px solid #fff}
+.fan .logo:nth-child(1){transform:translate(-125%,-45%) rotate(-12deg)}
+.fan .logo:nth-child(2){transform:translate(-50%,-58%);z-index:1}
+.fan .logo:nth-child(3){transform:translate(25%,-45%) rotate(12deg)}
+.intro h1{font:700 clamp(34px,10vw,46px)/1.05 Inter,sans-serif;margin:clamp(16px,4svh,32px) 0 10px}
+.intro .tag{font-size:18px;margin:0;opacity:.95;max-width:26ch}
+.intro .real{font-size:14px;margin:8px 0 0;opacity:.8}
+.intro .btn{flex:none;width:100%;max-width:340px;margin:clamp(20px,5svh,40px) 0 auto}
+.pill{display:inline-block;border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;margin-top:16px}
 .enter{animation:in .25s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info{transition:none}}
@@ -103,7 +114,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)closeInfo()}
 function shuffle(){const a=D.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function bar(){steps.innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<r?'done':i===r?'now':''}"></i>`).join('')}
 
+function intro(){
+  steps.style.visibility='hidden';
+  const three=shuffle().slice(0,3);
+  view.innerHTML=`<div class="intro enter"><div class="fan">${three.map(k=>logo(D[k])).join('')}</div><h1>Make a YC Portfolio</h1><p class="tag">Choose the best startup from 3 options</p><p class="real">*all of these are real</p><button class="btn" id="go">Start</button><span class="pill">Fall 2026 cohort</span></div>`;
+}
+
 function round(){
+  steps.style.visibility='';
   bar();
   const three=deck.slice(r*3,r*3+3);
   view.innerHTML=`<div class="list">${three.map((k,i)=>{const c=D[k];return `
@@ -113,6 +131,7 @@ function round(){
 }
 
 function done(){
+  steps.style.visibility='';
   r=N;bar();
   try{history.replaceState(null,'','#pf-'+picks.map(k=>k.toString(36)).join('-'))}catch(e){}
   png=makePng();png.catch(()=>{});
@@ -158,7 +177,7 @@ view.addEventListener('click',async e=>{
   const m=e.target.closest('[data-m]');
   if(m){openInfo(+m.dataset.m);return}
   if(p){invest(+p.dataset.k);return}
-  if(e.target.id==='again'){start();return}
+  if(e.target.id==='again'||e.target.id==='go'){start();return}
   if(e.target.id==='share'){
     const btn=e.target,blob=png||makePng();
     const text='My YC Fall 2026 portfolio: '+picks.map(k=>D[k][0]).join(', ');
@@ -174,7 +193,7 @@ view.addEventListener('click',async e=>{
 
 const h=location.hash.match(/^#pf-([0-9a-z]+(?:-[0-9a-z]+){4})$/);
 const fromHash=h?h[1].split('-').map(s=>parseInt(s,36)):null;
-if(fromHash&&fromHash.every(k=>k>=0&&k<D.length)){picks=fromHash;done()}else start();
+if(fromHash&&fromHash.every(k=>k>=0&&k<D.length)){picks=fromHash;done()}else intro();
 }
 </script>
 </body>
