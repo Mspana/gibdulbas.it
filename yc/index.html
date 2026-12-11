@@ -77,18 +77,19 @@ h2{color:#fff;font:700 clamp(28px,8vw,36px)/1.1 Inter,sans-serif;margin:6px 0 16
 #info .foot{max-width:520px;width:100%;margin:0 auto;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
 #info .foot .btn{width:100%}
 .intro{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
-.intro h1{font:700 clamp(32px,9.5vw,44px)/1.05 Inter,sans-serif;margin:clamp(8px,3svh,28px) 0 10px}
+.fan{position:relative;height:clamp(110px,22svh,170px);width:100%;margin:auto 0 0}
+.fan .logo{position:absolute;left:50%;top:50%;width:clamp(80px,16svh,124px);box-shadow:0 8px 24px rgba(0,0,0,.18);border:4px solid #fff}
+.fan .logo:nth-child(1){transform:translate(-125%,-45%) rotate(-12deg)}
+.fan .logo:nth-child(2){transform:translate(-50%,-58%);z-index:1}
+.fan .logo:nth-child(3){transform:translate(25%,-45%) rotate(12deg)}
+.intro h1{font:700 clamp(34px,10vw,46px)/1.05 Inter,sans-serif;margin:clamp(16px,4svh,32px) 0 10px}
 .intro .tag{font-size:18px;margin:0;opacity:.95;max-width:26ch}
 .intro .real{font-size:14px;margin:8px 0 0;opacity:.8}
-.mid{flex:1;min-height:0;display:grid;place-items:center;width:100%}
-#go{width:min(72vw,36svh,280px);aspect-ratio:1;border-radius:50%;border:0;background:#fff;color:var(--bg);font:800 clamp(26px,7.5vw,34px)/1.1 Inter,sans-serif;box-shadow:0 10px 0 rgba(0,0,0,.14),0 0 0 12px rgba(255,255,255,.22);animation:pulse 2.4s ease-in-out infinite;transition:transform .1s}
-#go:active{transform:translateY(6px);box-shadow:0 4px 0 rgba(0,0,0,.14),0 0 0 12px rgba(255,255,255,.22)}
-#go:focus-visible{outline:3px solid #fff;outline-offset:16px}
-@keyframes pulse{50%{box-shadow:0 10px 0 rgba(0,0,0,.14),0 0 0 22px rgba(255,255,255,.12)}}
-.pill{display:inline-block;flex:none;border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;margin-top:16px}
+.intro .btn{flex:none;width:100%;max-width:340px;margin:clamp(20px,5svh,40px) 0 auto}
+.pill{display:inline-block;border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;margin-top:16px}
 .enter{animation:in .25s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
-@media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info{transition:none}#go{animation:none}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info{transition:none}}
 </style>
 </head>
 <body>
@@ -125,7 +126,8 @@ function bar(){steps.innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<r?'do
 
 function intro(){
   steps.style.display='none';
-  view.innerHTML=`<div class="intro enter"><h1>Make a YC Portfolio</h1><p class="tag">Choose the best startup from 3 options</p><p class="real">*all of these are real</p><div class="mid"><button id="go">Press to start</button></div><span class="pill">Fall 2026 cohort</span></div>`;
+  const three=shuffle().slice(0,3);
+  view.innerHTML=`<div class="intro enter"><div class="fan">${three.map(k=>logo(D[k])).join('')}</div><h1>Make a YC Portfolio</h1><p class="tag">Choose the best startup from 3 options</p><p class="real">*all of these are real</p><button class="btn" id="go">Start</button><span class="pill">Fall 2026 cohort</span></div>`;
 }
 
 function round(){
