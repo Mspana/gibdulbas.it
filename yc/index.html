@@ -115,13 +115,13 @@ function shuffle(){const a=D.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j
 function bar(){steps.innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<r?'done':i===r?'now':''}"></i>`).join('')}
 
 function intro(){
-  steps.style.visibility='hidden';
+  steps.style.display='none';
   const three=shuffle().slice(0,3);
   view.innerHTML=`<div class="intro enter"><div class="fan">${three.map(k=>logo(D[k])).join('')}</div><h1>Make a YC Portfolio</h1><p class="tag">Choose the best startup from 3 options</p><p class="real">*all of these are real</p><button class="btn" id="go">Start</button><span class="pill">Fall 2026 cohort</span></div>`;
 }
 
 function round(){
-  steps.style.visibility='';
+  steps.style.display='';
   bar();
   const three=deck.slice(r*3,r*3+3);
   view.innerHTML=`<div class="list">${three.map((k,i)=>{const c=D[k];return `
@@ -131,7 +131,7 @@ function round(){
 }
 
 function done(){
-  steps.style.visibility='';
+  steps.style.display='';
   r=N;bar();
   try{history.replaceState(null,'','#pf-'+picks.map(k=>k.toString(36)).join('-'))}catch(e){}
   png=makePng();png.catch(()=>{});
