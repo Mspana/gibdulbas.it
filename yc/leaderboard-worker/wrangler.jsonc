@@ -1,0 +1,11 @@
+{
+  "name": "yc-leaderboard",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "yc-leaderboard", "database_id": "3a93aefe-a0f7-40cd-afdd-142fe5159110" }
+  ],
+  "ratelimits": [
+    { "name": "POSTS", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

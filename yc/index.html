@@ -106,9 +106,33 @@ h2{color:#fff;font:700 clamp(28px,8vw,36px)/1.1 Inter,sans-serif;margin:6px 0 16
 h2 .w{display:block;font-size:clamp(40px,12vw,56px);line-height:1.05}
 h2 small{display:block;font-size:18px;font-weight:600;opacity:.9}
 .src{font-size:13px;color:var(--mute)}
+#lb{flex:none;width:100%;min-height:46px;margin-top:12px}
+#lb+.acts{margin-top:10px}
+#board{position:fixed;inset:0;background:var(--bg);transform:translateX(100%);transition:transform .28s ease,visibility .28s;z-index:5;visibility:hidden}
+#board.open{transform:none;visibility:visible}
+#board .in{height:100%;max-width:520px;margin:0 auto;padding:14px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#board .back{flex:none;margin-bottom:0}
+#board h2{margin:0 0 14px}
+#join{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#join[hidden]{display:none}
+#join input{flex:1;min-height:50px;border:0;border-radius:14px;padding:0 16px;font:600 16px Inter,sans-serif;color:var(--ink);background:#fff}
+#join input:focus-visible{outline:3px solid #16181c;outline-offset:2px}
+#join .btn{flex:none;padding:0 22px;background:#16181c;border-color:#16181c;color:#fff}
+#join p{flex-basis:100%;margin:0;color:#fff;font-weight:600;font-size:15px;text-align:center}
+#join p:empty{display:none}
+.ranks{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-rows:repeat(10,minmax(0,52px));gap:6px}
+.ranks li{display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:12px;background:#fff;font-weight:600;font-size:16px;overflow:hidden}
+.ranks li.me{background:#16181c;color:#fff}
+.ranks li.free{background:rgba(255,255,255,.18)}
+.ranks .n{flex:none;width:22px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ranks .me .n{color:#fff}
+.ranks .free .n{color:#fff}
+.ranks .who{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranks .amt{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.note2{color:#fff;text-align:center;margin:20px 0}
 .enter{animation:in .25s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
-@media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info{transition:none}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}.pick,#info,#board{transition:none}}
 </style>
 </head>
 <body>
@@ -117,6 +141,7 @@ h2 small{display:block;font-size:18px;font-weight:600;opacity:.9}
 <div id="view"></div>
 </main>
 <section id="info" aria-hidden="true"><div class="in"><button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sheet" id="sheet"></div></div><div class="foot"><button class="btn" id="invest">Invest</button></div></section>
+<section id="board" aria-hidden="true" aria-label="Leaderboard"><div class="in"><button class="back" id="bback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2><small id="bname"></small>Leaderboard</h2><form id="join" hidden><p id="jmsg" role="status"></p><input id="who" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name" required><button class="btn">Add</button></form><ol class="ranks" id="ranks"></ol></div></section>
 <div id="shot" role="dialog" aria-label="Portfolio image"><img id="shotimg" alt="Portfolio image"><p>Press and hold the image to save or share it.</p><button class="btn" id="shotx">Close</button></div>
 <script>
 {
@@ -146,7 +171,7 @@ function fill(k){const c=D[k],ab=AB[C[c[4]].k],a=Array.isArray(ab)?ab[c[5]]||'':
   sheet.innerHTML=`${logo(c)}<span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span><span class="batch">${esc(C[c[4]].n)}</span>${r>=N?outHtml(c):''}${r>=N&&val(c)?`<span class="val">Valued at ${esc(val(c))}</span>`:''}${r>=N&&c[6]&&c[6][6]?`<p class="note">${esc(c[6][6])}</p>`:''}${r>=N&&c[6]&&/^https:\/\//.test(c[6][3]||'')?`<a class="src" href="${esc(c[6][3])}" target="_blank" rel="noopener">Source</a>`:''}${r>=N?`<a class="yc" href="${esc(yc(c))}" target="_blank" rel="noopener">View on YC</a>`:''}<div class="about">${a.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`}
 function openInfo(k){cur=k;info.classList.toggle('ro',r>=N);fill(k);info.querySelector('.in').scrollTop=0;info.classList.add('open');info.setAttribute('aria-hidden','false');document.getElementById('back').focus({preventScroll:true})}
 function closeInfo(){info.classList.remove('open');info.setAttribute('aria-hidden','true');cur=-1}
-function invest(k){picks.push(k);r++;r<N?round():done();window.scrollTo({top:0})}
+function invest(k){picks.push(k);r++;r<N?round():done(true);window.scrollTo({top:0})}
 sheet.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'){const b=document.createElement('b');b.textContent=m.dataset.i;m.replaceWith(b)}},true);
 document.getElementById('back').onclick=closeInfo;
 document.getElementById('invest').onclick=()=>{const k=cur;closeInfo();if(k>=0)invest(k)};
@@ -171,7 +196,36 @@ function round(){
     </button><button class="more" data-m="${k}" aria-label="More about ${esc(c[0])}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`}).join('')}</div>`;
 }
 
-function done(){
+// Leaderboard: only cohorts with outcomes have one, and only a game you just played can join it.
+const LB='https://yc-leaderboard.spanam-16.workers.dev',LBC=['f24','w23'],board=document.getElementById('board'),join=document.getElementById('join'),ranks=document.getElementById('ranks'),jmsg=document.getElementById('jmsg');
+let tops=null,canJoin=false,myId=null,game=0;
+const rank=()=>tops.filter(t=>t.worth>=worth()).length+1;
+function lbLabel(){const b=document.getElementById('lb');if(b)b.textContent=canJoin&&tops&&rank()<=10?`You’re #${rank()}! Add your name`:'Leaderboard'}
+async function loadTop(){const g=game;tops=null;
+  try{const x=await fetch(LB+'/scores?cohort='+coh);if(!x.ok)throw 0;const j=await x.json();if(g!==game)return;tops=j.top}catch(e){if(g!==game)return;tops=false}
+  lbLabel();if(board.classList.contains('open'))drawBoard()}
+function drawBoard(){
+  document.getElementById('bname').textContent=cname().trim();
+  join.hidden=!(canJoin&&tops&&rank()<=10);
+  if(!join.hidden&&!jmsg.textContent)jmsg.textContent=`You’re #${rank()} with ${money(worth())}`;
+  ranks.innerHTML=tops?Array.from({length:10},(_,i)=>{const s=tops[i];return s?`<li${s.id===myId?' class="me"':''}><span class="n">${i+1}</span><span class="who">${esc(s.name)}</span><span class="amt">${esc(money(s.worth))}</span></li>`:`<li class="free"><span class="n">${i+1}</span></li>`}).join(''):`<li class="free">${tops===false?'Could not load the leaderboard.':'Loading…'}</li>`}
+function closeBoard(){board.classList.remove('open');board.setAttribute('aria-hidden','true')}
+function openBoard(){jmsg.textContent='';if(tops===false)loadTop();drawBoard();board.classList.add('open');board.setAttribute('aria-hidden','false');
+  const w=document.getElementById('who');if(!join.hidden){try{w.value=w.value||localStorage.getItem('yc-name')||''}catch(e){}}else document.getElementById('bback').focus({preventScroll:true})}
+document.getElementById('bback').onclick=closeBoard;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur<0)closeBoard()});
+join.addEventListener('submit',async e=>{e.preventDefault();
+  const name=document.getElementById('who').value.trim(),b=join.querySelector('button');if(!name||b.disabled)return;
+  b.disabled=true;jmsg.textContent='Adding…';
+  try{const x=await fetch(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cohort:coh,name,picks:picks.map(k=>D[k][3])})});
+    if(!x.ok)throw 0;const j=await x.json();
+    tops=j.top;myId=j.id;canJoin=false;try{localStorage.setItem('yc-name',name)}catch(e){}
+    document.activeElement&&document.activeElement.blur();lbLabel();drawBoard()}
+  catch(err){jmsg.textContent='Could not add your name. Try again.'}
+  b.disabled=false});
+
+function done(played){
+  game++;myId=null;canJoin=!!played;
   steps.style.display='';
   r=N;bar();
   try{history.replaceState(null,'','#pf-'+coh+'-'+picks.map(k=>k.toString(36)).join('-'))}catch(e){}
@@ -179,7 +233,8 @@ function done(){
   const wv=worth();
   view.innerHTML=`<h2>${wv===null?'Your portfolio':`<small>Your portfolio is worth</small><span class="w">${esc(money(wv))}</span>`}</h2><div class="port">${picks.map((k,i)=>{const c=D[k];return `
       <button class="enter" style="animation-delay:${i*50}ms" data-m="${k}" aria-label="More about ${esc(c[0])}">${logo(c)}<span class="txt"><span class="hd"><span class="name">${esc(c[0])}</span>${val(c)?`<span class="val">${esc(val(c))}</span>`:''}</span>${c[6]?outHtml(c):`<span class="line">${esc(c[1])}</span>`}</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></button>`}).join('')}</div>
-    <div class="acts"><button class="btn" id="share">Share</button><button class="btn alt" id="again">Again</button></div>`;
+    ${LBC.includes(coh)&&wv!==null?'<button class="btn" id="lb">Leaderboard</button>':''}<div class="acts"><button class="btn alt" id="share">Share</button><button class="btn alt" id="again">Again</button></div>`;
+  if(document.getElementById('lb'))loadTop();
 }
 
 const shot=document.getElementById('shot');
@@ -222,6 +277,7 @@ view.addEventListener('click',async e=>{
   const m=e.target.closest('[data-m]');
   if(m){openInfo(+m.dataset.m);return}
   if(p){invest(+p.dataset.k);return}
+  if(e.target.id==='lb'){openBoard();return}
   if(e.target.id==='again'||e.target.id==='go'){start();return}
   if(e.target.id==='share'){
     const btn=e.target,blob=png||makePng();
