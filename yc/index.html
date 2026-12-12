@@ -101,7 +101,7 @@ h2{color:#fff;font:700 clamp(28px,8vw,36px)/1.1 Inter,sans-serif;margin:6px 0 16
 .out.pivoted{color:#16181c}
 .sheet .out{font-size:16px;margin-top:4px}
 .val{flex:none;font-weight:700;font-size:16px;color:#16181c}
-.sheet .more{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--mute);max-width:32em}
+.sheet .note{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--mute);max-width:32em}
 .sheet .val{font-size:22px;margin-top:6px}
 h2 .w{display:block;font-size:clamp(40px,12vw,56px);line-height:1.05}
 h2 small{display:block;font-size:18px;font-weight:600;opacity:.9}
@@ -143,7 +143,7 @@ const pool=()=>D.map((_,i)=>i).filter(i=>coh==='all'||C[D[i][4]].k===coh);
 const info=document.getElementById('info'),sheet=document.getElementById('sheet');
 function fill(k){const c=D[k],ab=AB[C[c[4]].k],a=Array.isArray(ab)?ab[c[5]]||'':'';
   if(!Array.isArray(ab))Promise.resolve(about(c[4])).then(()=>{if(cur===k&&Array.isArray(AB[C[c[4]].k]))fill(k)});
-  sheet.innerHTML=`${logo(c)}<span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span><span class="batch">${esc(C[c[4]].n)}</span>${r>=N?outHtml(c):''}${r>=N&&val(c)?`<span class="val">Valued at ${esc(val(c))}</span>`:''}${r>=N&&c[6]&&c[6][6]?`<p class="more">${esc(c[6][6])}</p>`:''}${r>=N&&c[6]&&/^https:\/\//.test(c[6][3]||'')?`<a class="src" href="${esc(c[6][3])}" target="_blank" rel="noopener">Source</a>`:''}${r>=N?`<a class="yc" href="${esc(yc(c))}" target="_blank" rel="noopener">View on YC</a>`:''}<div class="about">${a.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`}
+  sheet.innerHTML=`${logo(c)}<span class="name">${esc(c[0])}</span><span class="line">${esc(c[1])}</span><span class="batch">${esc(C[c[4]].n)}</span>${r>=N?outHtml(c):''}${r>=N&&val(c)?`<span class="val">Valued at ${esc(val(c))}</span>`:''}${r>=N&&c[6]&&c[6][6]?`<p class="note">${esc(c[6][6])}</p>`:''}${r>=N&&c[6]&&/^https:\/\//.test(c[6][3]||'')?`<a class="src" href="${esc(c[6][3])}" target="_blank" rel="noopener">Source</a>`:''}${r>=N?`<a class="yc" href="${esc(yc(c))}" target="_blank" rel="noopener">View on YC</a>`:''}<div class="about">${a.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`}
 function openInfo(k){cur=k;info.classList.toggle('ro',r>=N);fill(k);info.querySelector('.in').scrollTop=0;info.classList.add('open');info.setAttribute('aria-hidden','false');document.getElementById('back').focus({preventScroll:true})}
 function closeInfo(){info.classList.remove('open');info.setAttribute('aria-hidden','true');cur=-1}
 function invest(k){picks.push(k);r++;r<N?round():done();window.scrollTo({top:0})}
